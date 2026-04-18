@@ -1,35 +1,32 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { Icon, Label, NativeTabs } from 'expo-router/unstable-native-tabs';
+import { DynamicColorIOS, useColorScheme } from 'react-native';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
+  const activeColor = DynamicColorIOS({ dark: '#FFFFFF', light: '#000000' });
+
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <NativeTabs
+        tintColor={activeColor}
+        labelStyle={{ color: DynamicColorIOS({ dark: '#FFFFFF', light: '#000000' }) }}
+      >
+        <NativeTabs.Trigger name="index" hidden />
+        <NativeTabs.Trigger name="chats">
+          <Label>Chats</Label>
+          <Icon sf={{ default: 'message', selected: 'message.fill' }} />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="archive">
+          <Label>Archive</Label>
+          <Icon sf={{ default: 'archivebox', selected: 'archivebox.fill' }} />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="settings">
+          <Label>Settings</Label>
+          <Icon sf={{ default: 'gear', selected: 'gear' }} />
+        </NativeTabs.Trigger>
+      </NativeTabs>
+    </ThemeProvider>
   );
 }
